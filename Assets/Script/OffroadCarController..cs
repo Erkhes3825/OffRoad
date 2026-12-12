@@ -19,6 +19,17 @@ public class OffroadCarController : MonoBehaviour
     private float terrainSpeedMult = 1f;
     private float terrainGripMult = 1f;
 
+    // UI用の車両情報
+    public float SpeedKmh => rb != null
+        ? rb.linearVelocity.magnitude * 3.6f
+        : 0f;
+
+    public bool IsGrounded => isGrounded;
+
+    public bool IsInMud => terrainSpeedMult < 1f;
+
+    public bool IsBoosting { get; private set; }
+
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -45,6 +56,7 @@ public class OffroadCarController : MonoBehaviour
         float moveInput = Input.GetAxis("Vertical");
         float turnInput = Input.GetAxis("Horizontal");
         bool isBoosting = Input.GetKey(KeyCode.LeftShift) && moveInput > 0f;
+        IsBoosting = isGrounded && isBoosting;
 
         if (isGrounded)
         {
