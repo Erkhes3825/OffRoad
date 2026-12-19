@@ -6,7 +6,7 @@ using TMPro;
 public class RaceUIManager : MonoBehaviour
 {
     [Header("プレイヤー車両")]
-    [SerializeField] private OffroadCarController playerCar;
+    [SerializeField] private RealisticOffroadCar playerCar;
 
     [Header("スピードメーター")]
     [SerializeField] private TMP_Text speedText;
@@ -34,14 +34,15 @@ public class RaceUIManager : MonoBehaviour
             return;
 
         UpdateSpeedometer();
-        UpdateBoost();
-        UpdateCarStatus();
+       //UpdateBoost();
+        //UpdateCarStatus();
     }
 
     // スピードメーター更新
     private void UpdateSpeedometer()
     {
-        float speed = playerCar.SpeedKmh;
+        float speed = playerCar.GetComponent<Rigidbody>()
+    .linearVelocity.magnitude * 3.6f;
 
         if (speedText != null)
         {
@@ -53,13 +54,13 @@ public class RaceUIManager : MonoBehaviour
             speedGauge.fillAmount = Mathf.Clamp01(
                 speed / Mathf.Max(1f, maxDisplaySpeed)
             );
-
+            /*
             speedGauge.color = playerCar.IsBoosting
                 ? boostColor
-                : normalColor;
+                : normalColor;*/
         }
     }
-
+    /*
     // ブースト表示更新
     private void UpdateBoost()
     {
@@ -100,4 +101,5 @@ public class RaceUIManager : MonoBehaviour
             statusText.color = normalColor;
         }
     }
+    */
 }
