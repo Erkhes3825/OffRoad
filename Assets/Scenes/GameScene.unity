@@ -1774,6 +1774,7 @@ GameObject:
   - component: {fileID: 1608220729}
   - component: {fileID: 1608220731}
   - component: {fileID: 1608220730}
+  - component: {fileID: 1608220732}
   m_Layer: 5
   m_Name: SpeedText
   m_TagString: Untagged
@@ -1900,6 +1901,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1608220728}
   m_CullTransparentMesh: 1
+--- !u!114 &1608220732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1608220728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2388f687f0210344887658d8ad2a2729, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedTextUI
+  playerRigidbody: {fileID: 24565644}
 --- !u!1 &1659989824
 GameObject:
   m_ObjectHideFlags: 0
