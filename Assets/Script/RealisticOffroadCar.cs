@@ -17,6 +17,8 @@ public class RealisticOffroadCar : MonoBehaviour
 	public float motorTorque = 60000f;     // 加速力
 	public float brakeTorque = 60000f;     // ブレーキ力
 	public float maxSpeed = 35f;           // 最高速度 (m/s)
+	public float accelSmooth = 3.5f;       // アクセルの立ち上がりの滑らかさ（小さいほどマイルドな発進）
+	public float startTorqueRatio = 0.4f;  // 発進直後のパワー割合（0.4 = 40%からスタート）
 	public float maxSteerAngle = 28f;      // 最大ハンドル角
 	public float frontGrip = 0.55f;        // 前輪の横グリップ (0〜1)
 	public float rearGrip = 0.50f;         // 後輪の横グリップ
@@ -31,6 +33,7 @@ public class RealisticOffroadCar : MonoBehaviour
 	private float[] lastSpringLength = new float[4];
 	private float[] wheelSpinAngle = new float[4];
 	private float currentSteerInput;
+	private float currentAccelInput;
 	private bool isInitialized = false;
 
 	void Start()
@@ -73,7 +76,12 @@ public class RealisticOffroadCar : MonoBehaviour
 	{
 		if (!isInitialized) return;
 
-		float accelInput = Input.GetAxis("Vertical");
+		// アクセルの立ち上がりを滑らかにする
+		float targetAccel = Input.GetAxis("Vertical");
+		currentAccelInput = Mathf.Lerp(currentAccelInput, targetAccel, accelSmooth * Time.fixedDeltaTime);
+		float accelInput = currentAccelInput;
+
+		// ハンドルの立ち上がりを滑らかにする
 		float targetSteer = Input.GetAxis("Horizontal");
 		currentSteerInput = Mathf.Lerp(currentSteerInput, targetSteer, 8f * Time.fixedDeltaTime);
 
@@ -133,7 +141,10 @@ public class RealisticOffroadCar : MonoBehaviour
 					}
 					else if (Mathf.Abs(forwardSpeed) < maxSpeed)
 					{
-						rb.AddForceAtPosition(wheelForward * accelInput * motorTorque * 0.25f, hit.point);
+						// 発進直後はパワーを抑え、速度が上がるにつれて100%へ近づく
+						float speedRatio = Mathf.Clamp01(Mathf.Abs(forwardSpeed) / maxSpeed);
+						float torqueMultiplier = Mathf.Lerp(startTorqueRatio, 1.0f, speedRatio);
+						rb.AddForceAtPosition(wheelForward * accelInput * motorTorque * torqueMultiplier * 0.25f, hit.point);
 					}
 				}
 				else
