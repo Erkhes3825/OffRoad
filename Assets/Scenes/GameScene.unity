@@ -658,6 +658,7 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
+  - component: {fileID: 330585548}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -733,11 +734,11 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.105830595, y: -0, z: -0, w: 0.99438417}
-  m_LocalPosition: {x: -0.15999997, y: 2.77, z: -7.01}
+  m_LocalPosition: {x: 1.2618768, y: 4.27, z: -6.96}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 479582457}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 12.15, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
@@ -783,6 +784,31 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &330585548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7642d69eef3515a42a3072f617f4afe3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DynamicCarCamera
+  target: {fileID: 479582457}
+  baseOffset: {x: 0, y: 3.2, z: -7.5}
+  lookAtOffset: {x: 0, y: 1.2, z: 2}
+  positionSmooth: 8
+  rotationSmooth: 6
+  baseFOV: 60
+  maxFOV: 78
+  maxSpeedForEffect: 35
+  speedPullBack: 2
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  minHeightAboveGround: 0.8
 --- !u!4 &399279889 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2969691615405266919, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
@@ -966,7 +992,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3815585905207716723, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.64
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 3815585905207716723, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1004,12 +1030,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: Car_3_Normal_1
       objectReference: {fileID: 0}
+    - target: {fileID: 7568343285541328140, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7568343285541328140, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 8118650225691260094, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.6
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 3815585905207716723, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 330585546}
+    m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4579776975728692146, guid: db5ea2fd499b45f4bb203e202223a191, type: 3}
       insertIndex: -1
@@ -2171,6 +2206,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 410087041}
   - {fileID: 832575519}
+  - {fileID: 330585546}
   - {fileID: 479582453}
   - {fileID: 20270273}
   - {fileID: 1502438106}

@@ -7,26 +7,27 @@ public class RealisticOffroadCar : MonoBehaviour
 	public Transform[] wheelMeshes;
 
 	[Header("サスペンション設定")]
-	public float restLength = 0.8f;        // サスペンションの自然長
-	public float springTravel = 0.3f;      // 最大伸縮幅
-	public float springStiffness = 30000f; // バネの硬さ
-	public float damperStiffness = 3500f;  // ダンパーの強さ
-	public float wheelRadius = 0.5f;       // タイヤの半径
+	public float restLength = 1.2f;        // サスペンションの自然長
+	public float springTravel = 0.4f;      // 最大伸縮幅
+	public float springStiffness = 65000f; // バネの硬さ
+	public float damperStiffness = 7000f;  // ダンパー（揺れ止め）の強さ
+	public float wheelRadius = 0.65f;      // タイヤの半径
 
 	[Header("エンジン・駆動設定")]
-	public float motorTorque = 35000f;
-	public float brakeTorque = 30000f;
-	public float maxSpeed = 35f;
-	public float maxSteerAngle = 28f;
-	public float frontGrip = 0.85f;
-	public float rearGrip = 0.75f;
+	public float motorTorque = 60000f;     // 加速力
+	public float brakeTorque = 60000f;     // ブレーキ力
+	public float maxSpeed = 35f;           // 最高速度 (m/s)
+	public float maxSteerAngle = 28f;      // 最大ハンドル角
+	public float frontGrip = 0.55f;        // 前輪の横グリップ (0〜1)
+	public float rearGrip = 0.50f;         // 後輪の横グリップ
 
-	[Header("安定化")]
-	public Vector3 centerOfMassOffset = new Vector3(0f, -0.35f, 0f);
-	public float antiRollForce = 8000f;
+	[Header("安定化（重心・スタビライザー）")]
+	public Vector3 centerOfMassOffset = new Vector3(0f, -0.7f, 0f);
+	public float antiRollForce = 30000f;
 
 	private Rigidbody rb;
-	private Vector3[] localAttachPoints = new Vector3[4]; // 自動計算する取り付け位置
+	private Vector3[] localAttachPoints = new Vector3[4];
+	private Quaternion[] initialWheelRotations = new Quaternion[4];
 	private float[] lastSpringLength = new float[4];
 	private float[] wheelSpinAngle = new float[4];
 	private float currentSteerInput;
@@ -42,9 +43,14 @@ public class RealisticOffroadCar : MonoBehaviour
 			for (int i = 0; i < 4; i++)
 			{
 				if (wheelMeshes[i] == null) continue;
-				// タイヤの初期位置から、自然長（restLength）だけ真上をサスペンション支点として自動登録
+
+				// タイヤの初期位置から自然長だけ上をサスペンション支点として自動登録
 				Vector3 wheelLocalPos = transform.InverseTransformPoint(wheelMeshes[i].position);
 				localAttachPoints[i] = wheelLocalPos + Vector3.up * restLength;
+
+				// 元の回転（左タイヤのY:180など）を記憶
+				initialWheelRotations[i] = wheelMeshes[i].localRotation;
+
 				lastSpringLength[i] = restLength;
 			}
 			isInitialized = true;
@@ -53,6 +59,7 @@ public class RealisticOffroadCar : MonoBehaviour
 
 	void Update()
 	{
+		// Rキーで横転復帰
 		if (Input.GetKeyDown(KeyCode.R))
 		{
 			transform.position += Vector3.up * 1.5f;
@@ -76,7 +83,6 @@ public class RealisticOffroadCar : MonoBehaviour
 		{
 			if (wheelMeshes[i] == null) continue;
 
-			// 自動計算されたローカル支点をワールド座標に変換
 			Vector3 attachWorldPos = transform.TransformPoint(localAttachPoints[i]);
 			bool isFront = (i == 0 || i == 1);
 
@@ -92,6 +98,7 @@ public class RealisticOffroadCar : MonoBehaviour
 
 			if (Physics.Raycast(attachWorldPos, -transform.up, out RaycastHit hit, maxLength + wheelRadius))
 			{
+				// 1. サスペンション計算（バネ + ダンパー）
 				float currentLength = Mathf.Clamp(hit.distance - wheelRadius, restLength - springTravel, maxLength);
 				float springVelocity = (lastSpringLength[i] - currentLength) / Time.fixedDeltaTime;
 				float springForce = springStiffness * (restLength - currentLength);
@@ -105,16 +112,17 @@ public class RealisticOffroadCar : MonoBehaviour
 
 				Vector3 tireWorldVel = rb.GetPointVelocity(hit.point);
 
-				// 横グリップ
+				// 2. 横方向グリップ（カーブ時の不自然な沈み込みを防ぐため重心高さに加える）
 				float steeringVel = Vector3.Dot(wheelRight, tireWorldVel);
 				float grip = isFront ? frontGrip : rearGrip;
-				if (!isFront && Input.GetKey(KeyCode.Space)) grip *= 0.25f;
+				if (!isFront && Input.GetKey(KeyCode.Space)) grip *= 0.25f; // Spaceでドリフト
 
 				float desiredVelChange = -steeringVel * grip;
 				float desiredAccel = desiredVelChange / Time.fixedDeltaTime;
-				rb.AddForceAtPosition(wheelRight * (rb.mass * 0.25f) * desiredAccel, hit.point);
+				Vector3 forcePos = new Vector3(hit.point.x, transform.position.y, hit.point.z);
+				rb.AddForceAtPosition(wheelRight * (rb.mass * 0.25f) * desiredAccel, forcePos);
 
-				// 駆動・ブレーキ
+				// 3. 駆動・ブレーキ（4WD）
 				float forwardSpeed = Vector3.Dot(wheelForward, tireWorldVel);
 				if (Mathf.Abs(accelInput) > 0.05f)
 				{
@@ -130,19 +138,23 @@ public class RealisticOffroadCar : MonoBehaviour
 				}
 				else
 				{
+					// エンジンブレーキ・転がり抵抗
 					rb.AddForceAtPosition(-wheelForward * forwardSpeed * 120f, hit.point);
 				}
 
+				// 見た目のタイヤ位置・回転を更新
 				UpdateWheelVisual(i, attachWorldPos - transform.up * currentLength, steerAngle, forwardSpeed);
 			}
 			else
 			{
+				// 空中判定
 				lastSpringLength[i] = maxLength;
 				compressions[i] = -1f;
 				UpdateWheelVisual(i, attachWorldPos - transform.up * maxLength, steerAngle, 0f);
 			}
 		}
 
+		// 4. アンチロールバー（左右の傾きすぎ防止）
 		ApplyAntiRoll(0, 1, compressions);
 		ApplyAntiRoll(2, 3, compressions);
 	}
@@ -166,6 +178,7 @@ public class RealisticOffroadCar : MonoBehaviour
 		float spinDelta = (forwardSpeed / (2f * Mathf.PI * wheelRadius)) * 360f * Time.fixedDeltaTime;
 		wheelSpinAngle[index] = (wheelSpinAngle[index] + spinDelta) % 360f;
 
-		mesh.localRotation = Quaternion.Euler(wheelSpinAngle[index], steerAngle, 0f);
+		// 記憶した初期回転（Y:180など）をベースに、タイヤ回転とステアリングを合成
+		mesh.localRotation = initialWheelRotations[index] * Quaternion.Euler(wheelSpinAngle[index], steerAngle, 0f);
 	}
 }
